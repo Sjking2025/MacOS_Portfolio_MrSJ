@@ -11,4 +11,11 @@ export function mapRange(value, inMin, inMax, outMin, outMax) {
     return outMin + ((clamped - inMin) / (inMax - inMin)) * (outMax - outMin)
 }
 
+// Helper: clamp a value between min and max
+export const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
+
+// Helper: Euclidean distance between two points
+export const distance = (x1, y1, x2, y2) =>
+    Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
+
 export { gsap, Draggable, ScrollTrigger }

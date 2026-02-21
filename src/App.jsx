@@ -1,12 +1,16 @@
-import React, { useState, useEffect, Suspense } from 'react'
+import React, { useState, useEffect, useRef, Suspense } from 'react'
 import BootSequence from '@/components/BootSequence'
 import TopBar from '@/components/navbar/TopBar'
 import Dock from '@/components/dock/Dock'
 import Desktop from '@/components/desktop/Desktop'
 import NotificationStack from '@/components/NotificationStack'
+import Screensaver from '@/components/desktop/Screensaver'
+import MobileFallback from '@/components/MobileFallback'
 import { useKeyboard } from '@/hooks/useKeyboard'
 import { useWindowStore } from '@/store/useWindowStore'
 import { APPS } from '@/constants/apps'
+import { gsap } from '@/utils/gsap'
+import ICON_PATHS from '@/components/icons/AppIcons'
 
 // ─── Lazy-loaded app windows ───────────────────────────────────
 // (They self-register in windowWrapper, so we just mount them all)
@@ -59,9 +63,13 @@ function AppSwitcher({ onClose }) {
             className="flex flex-col items-center gap-2 group"
             aria-label={`Switch to ${app.label}`}
           >
-            <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center text-4xl
-              group-hover:bg-white/20 transition-colors">
-              {app.icon}
+            <div className="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center
+              group-hover:bg-white/20 transition-colors overflow-hidden">
+              {ICON_PATHS[app.id]
+                ? <img src={ICON_PATHS[app.id]} alt={app.label} width={56} height={56}
+                    style={{ objectFit: 'contain' }} draggable={false} />
+                : <span className="text-4xl">{app.icon}</span>
+              }
             </div>
             <span className="text-[11px] text-white/70 group-hover:text-white transition-colors">
               {app.label}
@@ -81,6 +89,19 @@ export default function App() {
 
   const [booted, setBooted]       = useState(hasBooted)
   const [switcher, setSwitcher]   = useState(false)
+  const [isMobile, setIsMobile]   = useState(window.innerWidth < 768)
+
+  // Refs for staggered desktop reveal
+  const desktopLayerRef = useRef(null)
+  const navbarRef       = useRef(null)
+  const dockRef         = useRef(null)
+
+  // Track viewport width for mobile fallback
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768)
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   // Cmd+Tab app switcher
   useEffect(() => {
@@ -100,6 +121,44 @@ export default function App() {
     setBooted(true)
   }
 
+  // Staggered desktop reveal after boot (Blueprint §1.2)
+  useEffect(() => {
+    if (!booted) return
+    const dl = desktopLayerRef.current
+    const nb = navbarRef.current
+    const dk = dockRef.current
+    if (!dl) return
+
+    if (hasBooted) {
+      // Already booted before — skip animation
+      gsap.set(dl, { opacity: 1 })
+      if (nb) gsap.set(nb, { y: 0, opacity: 1 })
+      if (dk) gsap.set(dk, { y: 0, opacity: 1 })
+      return
+    }
+
+    const tl = gsap.timeline()
+    tl.fromTo(dl, { opacity: 0 }, { opacity: 1, duration: 0.4, ease: 'power2.out' })
+    if (nb) {
+      tl.fromTo(nb,
+        { y: -28, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.4, ease: 'back.out(1.2)' },
+        '-=0.2'
+      )
+    }
+    if (dk) {
+      tl.fromTo(dk,
+        { y: 120, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.5, ease: 'back.out(1.4)' },
+        '-=0.3'
+      )
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [booted])
+
+  // Mobile fallback: show simplified page on narrow viewports
+  if (isMobile) return <MobileFallback />
+
   return (
     <>
       {/* Boot sequence — only on first load */}
@@ -107,11 +166,12 @@ export default function App() {
 
       {/* Main desktop — always mounted to preserve state */}
       <div
+        ref={desktopLayerRef}
         className="relative w-screen h-screen overflow-hidden"
-        style={{ opacity: booted ? 1 : 0, transition: 'opacity 0.5s ease' }}
+        style={{ opacity: 0 }}
       >
         {/* Background layers */}
-        <TopBar />
+        <TopBar ref={navbarRef} />
         <Desktop />
 
         {/* Keyboard shortcuts (hooks only, no render) */}
@@ -125,10 +185,13 @@ export default function App() {
         </Suspense>
 
         {/* Dock */}
-        <Dock />
+        <Dock ref={dockRef} />
 
         {/* Toast notifications */}
         <NotificationStack />
+
+        {/* Screensaver — activates after 60s idle */}
+        <Screensaver />
 
         {/* App Switcher overlay */}
         {switcher && <AppSwitcher onClose={() => setSwitcher(false)} />}
@@ -136,3 +199,4 @@ export default function App() {
     </>
   )
 }
+

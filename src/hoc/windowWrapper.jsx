@@ -43,6 +43,7 @@ function windowWrapper(WrappedComponent, config) {
     defaultHeight = 500,
     resizable = false,
     scrollable = true,
+    dark = false,
   } = config
 
   const defaultSize = { width: defaultWidth, height: defaultHeight }
@@ -51,7 +52,6 @@ function windowWrapper(WrappedComponent, config) {
     const containerRef = useRef(null)
     const headerRef    = useRef(null)
     const draggableRef = useRef(null)
-    const [isClosing, setIsClosing] = useState(false)
 
     // Store selectors
     const win          = useWindowStore(s => s.windows[appId])
@@ -62,9 +62,15 @@ function windowWrapper(WrappedComponent, config) {
     const focusWindow  = useWindowStore(s => s.focusWindow)
     const updatePosition = useWindowStore(s => s.updatePosition)
 
-    // Ensure the window is registered in the store on first render
+    // Register this window in the store without opening it,
+    // and immediately position it to the center so it never flashes at (0,0)
     useEffect(() => {
-      openWindow(appId, defaultSize)
+      useWindowStore.getState()._ensureWindow(appId, defaultSize)
+      if (containerRef.current) {
+        const cx = Math.max(0, (window.innerWidth  - defaultSize.width)  / 2)
+        const cy = Math.max(28, (window.innerHeight - defaultSize.height) / 2)
+        gsap.set(containerRef.current, { x: cx, y: cy, opacity: 0 })
+      }
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
@@ -75,34 +81,39 @@ function windowWrapper(WrappedComponent, config) {
     const position    = win?.position    ?? null
     const size        = win?.size        ?? defaultSize
 
-    // ── Initial position ──────────────────────────────────────
-    const initialX = position?.x ?? Math.max(0, (window.innerWidth  - size.width)  / 2)
-    const initialY = position?.y ?? Math.max(28, (window.innerHeight - size.height) / 2)
+    // Position from store (after dragging) or compute center
+    const targetX = position?.x ?? Math.max(0, (window.innerWidth  - size.width)  / 2)
+    const targetY = position?.y ?? Math.max(28, (window.innerHeight - size.height) / 2)
 
-    // ── Open animation ────────────────────────────────────────
+    // ── Open / close visibility ────────────────────────────────
+    // Track previous isOpen so we can animate close as well
+    const prevOpenRef = useRef(false)
     useLayoutEffect(() => {
-      if (!isOpen || !containerRef.current || isMinimized) return
+      const el = containerRef.current
+      if (!el) return
 
-      gsap.fromTo(
-        containerRef.current,
-        { scale: 0.85, opacity: 0, y: 20 },
-        {
-          scale: 1,
-          opacity: 1,
-          y: 0,
-          duration: 0.28,
-          ease: 'back.out(1.4)',
-          clearProps: 'scale,y',
-        }
-      )
-    }, [isOpen])
+      if (isOpen && !isMinimized) {
+        // Position first, then animate in
+        gsap.set(el, { x: targetX, y: targetY, pointerEvents: 'auto' })
+        gsap.fromTo(el,
+          { scale: 0.88, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 0.26, ease: 'back.out(1.5)', clearProps: 'scale' }
+        )
+        prevOpenRef.current = true
+      } else if (!isOpen && prevOpenRef.current) {
+        // Animate out then hide
+        gsap.to(el, {
+          scale: 0.88, opacity: 0, duration: 0.18, ease: 'power2.in',
+          onComplete: () => gsap.set(el, { pointerEvents: 'none' })
+        })
+        prevOpenRef.current = false
+      }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen, isMinimized])
 
     // ── GSAP Draggable ─────────────────────────────────────────
     useEffect(() => {
       if (!containerRef.current || !headerRef.current || isMaximized) return
-
-      // Set initial position
-      gsap.set(containerRef.current, { x: initialX, y: initialY })
 
       // Destroy existing Draggable instance
       draggableRef.current?.kill()
@@ -135,23 +146,9 @@ function windowWrapper(WrappedComponent, config) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isOpen, isMaximized, size.width, size.height])
 
-    // ── Close handler (animated) ───────────────────────────────
     const handleClose = useCallback(() => {
-      if (!containerRef.current || isClosing) return
-      setIsClosing(true)
-
-      gsap.to(containerRef.current, {
-        scale: 0.85,
-        opacity: 0,
-        y: 20,
-        duration: 0.22,
-        ease: 'power2.in',
-        onComplete: () => {
-          closeWindow(appId)
-          setIsClosing(false)
-        },
-      })
-    }, [closeWindow, isClosing])
+      closeWindow(appId)
+    }, [closeWindow])
 
     // ── Minimize handler ───────────────────────────────────────
     const handleMinimize = useCallback(() => {
@@ -174,14 +171,14 @@ function windowWrapper(WrappedComponent, config) {
           minimizeWindow(appId)
           // Reset position for when it's restored
           gsap.set(containerRef.current, {
-            x: initialX,
-            y: initialY,
+            x: targetX,
+            y: targetY,
             scale: 1,
             opacity: 1,
           })
         },
       })
-    }, [minimizeWindow, size, initialX, initialY])
+    }, [minimizeWindow, size, targetX, targetY])
 
     // ── Maximize handler ───────────────────────────────────────
     const handleMaximize = useCallback(() => {
@@ -198,8 +195,8 @@ function windowWrapper(WrappedComponent, config) {
         })
       } else {
         gsap.to(containerRef.current, {
-          x: initialX,
-          y: initialY,
+          x: targetX,
+          y: targetY,
           width: size.width,
           height: size.height,
           duration: 0.3,
@@ -207,25 +204,13 @@ function windowWrapper(WrappedComponent, config) {
         })
       }
       maximizeWindow(appId)
-    }, [isMaximized, maximizeWindow, initialX, initialY, size])
+    }, [isMaximized, maximizeWindow, targetX, targetY, size])
 
     // ── Focus on click ─────────────────────────────────────────
     const handleMouseDown = useCallback(() => {
       focusWindow(appId)
     }, [focusWindow])
 
-    // Don't render if not open
-    if (!isOpen) return null
-
-    // Hidden placeholder when minimized (for dock targeting)
-    if (isMinimized) {
-      return (
-        <div
-          data-window-id={appId}
-          style={{ position: 'fixed', visibility: 'hidden', pointerEvents: 'none' }}
-        />
-      )
-    }
 
     return (
       <div
@@ -234,19 +219,23 @@ function windowWrapper(WrappedComponent, config) {
         onMouseDown={handleMouseDown}
         style={{
           position: 'fixed',
-          zIndex,
+          // GSAP controls transform (x, y, scale, opacity) — no inline transform
+          zIndex: isOpen && !isMinimized ? zIndex : -1,
           width:  isMaximized ? '100vw' : size.width,
           height: isMaximized ? 'calc(100vh - 28px)' : size.height,
           top: 0,
           left: 0,
-          transform: `translate(${initialX}px, ${initialY}px)`,
           minWidth:  minWidth,
           minHeight: minHeight,
           borderRadius: isMaximized ? 0 : 12,
           overflow: 'hidden',
+          // Keep in DOM but visually hidden when not open
+          visibility: isOpen && !isMinimized ? 'visible' : 'hidden',
+          pointerEvents: isOpen && !isMinimized ? 'auto' : 'none',
         }}
         className={cn(
-          'window-chrome flex flex-col',
+          dark ? 'window-chrome-dark' : 'window-chrome',
+          'flex flex-col',
           isMaximized && 'rounded-none'
         )}
       >
@@ -255,6 +244,8 @@ function windowWrapper(WrappedComponent, config) {
           ref={headerRef}
           title={title}
           icon={icon}
+          appId={appId}
+          dark={dark}
           onClose={handleClose}
           onMinimize={handleMinimize}
           onMaximize={handleMaximize}

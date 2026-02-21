@@ -1,5 +1,6 @@
 import React, { forwardRef, useState } from 'react'
 import { cn } from '@/utils/cn'
+import ICON_PATHS from '@/components/icons/AppIcons'
 
 /**
  * WindowHeader — the title bar of every window.
@@ -16,13 +17,16 @@ import { cn } from '@/utils/cn'
  * @param {React.RefObject} ref - forwarded to the header element (drag handle)
  */
 const WindowHeader = forwardRef(function WindowHeader(
-  { title, icon, onClose, onMinimize, onMaximize, isMaximized, headerControls },
+  { title, icon, appId, onClose, onMinimize, onMaximize, isMaximized, headerControls, dark },
   ref
 ) {
+  const headerCls = dark ? 'window-header-dark' : 'window-header'
+  const titleColor = dark ? 'text-white/80' : 'text-black/75'
+
   return (
     <div
       ref={ref}
-      className="window-header h-11 flex items-center px-3 gap-2 flex-shrink-0 select-none"
+      className={`${headerCls} h-11 flex items-center px-3 gap-2 flex-shrink-0 select-none`}
       style={{ cursor: 'grab' }}
     >
       {/* Traffic Lights */}
@@ -34,9 +38,13 @@ const WindowHeader = forwardRef(function WindowHeader(
 
       {/* Center: Icon + Title */}
       <div className="flex-1 flex items-center justify-center gap-1.5 min-w-0">
-        <span className="text-sm leading-none">{icon}</span>
+        {ICON_PATHS[appId] 
+          ? <img src={ICON_PATHS[appId]} alt={title} width={16} height={16}
+              style={{ objectFit: 'contain' }} draggable={false} />
+          : <span className="text-sm leading-none">{icon}</span>
+        }
         <span
-          className="text-[13px] font-medium text-white/80 truncate"
+          className={`text-[13px] font-medium ${titleColor} truncate`}
           style={{ fontFamily: 'var(--font-display)' }}
         >
           {title}

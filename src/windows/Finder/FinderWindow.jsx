@@ -52,7 +52,7 @@ function FinderWindow({ windowSize }) {
       <aside className="finder-sidebar w-48 flex-shrink-0 py-3 overflow-y-auto">
         {SIDEBAR_SECTIONS.map(sec => (
           <div key={sec.label} className="mb-4">
-            <p className="px-3 mb-1 text-[10px] font-semibold uppercase tracking-widest text-white/30">
+            <p className="px-3 mb-1 text-[10px] font-semibold uppercase tracking-widest text-black/40">
               {sec.label}
             </p>
             {sec.items.map(item => {
@@ -65,7 +65,7 @@ function FinderWindow({ windowSize }) {
                     'w-full flex items-center gap-2 px-2 py-1 mx-1 rounded-md text-[13px] transition-colors',
                     active
                       ? 'bg-macos-blue text-white'
-                      : 'text-white/70 hover:bg-white/8 hover:text-white'
+                      : 'text-black/70 hover:bg-black/8 hover:text-black'
                   )}
                   style={{ width: 'calc(100% - 8px)' }}
                 >
@@ -81,12 +81,12 @@ function FinderWindow({ windowSize }) {
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Toolbar row */}
-        <div className="flex items-center gap-2 px-3 py-2 border-b border-white/8">
+        <div className="flex items-center gap-2 px-3 py-2 border-b border-black/10">
           {/* Back */}
           <button
             onClick={goBack}
             disabled={history.length === 0}
-            className="text-white/50 hover:text-white disabled:opacity-20 transition-colors"
+            className="text-black/40 hover:text-black disabled:opacity-20 transition-colors"
             aria-label="Go back"
           >
             ‹
@@ -96,12 +96,12 @@ function FinderWindow({ windowSize }) {
           <div className="flex items-center gap-1 flex-1 min-w-0 overflow-hidden">
             {currentPath.map((crumb, i) => (
               <React.Fragment key={i}>
-                {i > 0 && <ChevronRight size={12} className="text-white/30 flex-shrink-0" />}
+                {i > 0 && <ChevronRight size={12} className="text-black/25 flex-shrink-0" />}
                 <button
                   onClick={() => navigateTo(currentPath.slice(0, i + 1))}
                   className={cn(
-                    'text-[12px] hover:text-white transition-colors truncate',
-                    i === currentPath.length - 1 ? 'text-white font-medium' : 'text-white/50'
+                    'text-[12px] hover:text-black transition-colors truncate',
+                    i === currentPath.length - 1 ? 'text-black/80 font-medium' : 'text-black/40'
                   )}
                 >
                   {crumb}
@@ -111,14 +111,14 @@ function FinderWindow({ windowSize }) {
           </div>
 
           {/* View toggle */}
-          <div className="flex items-center gap-1 p-0.5 rounded-md bg-white/8">
+          <div className="flex items-center gap-1 p-0.5 rounded-md bg-black/8">
             {['grid', 'list'].map(v => (
               <button
                 key={v}
                 onClick={() => setView(v)}
                 className={cn(
                   'px-2 py-0.5 rounded text-[11px] transition-colors',
-                  view === v ? 'bg-white/15 text-white' : 'text-white/40 hover:text-white'
+                  view === v ? 'bg-white text-black shadow-sm' : 'text-black/40 hover:text-black'
                 )}
               >
                 {v === 'grid' ? '⊞' : '≡'}
@@ -160,12 +160,12 @@ function FileGrid({ projects, onOpen }) {
           className={cn(
             'finder-file-card flex flex-col items-center gap-2 p-3 rounded-xl transition-all cursor-default',
             selected === p.id
-              ? 'bg-macos-blue/30 ring-2 ring-macos-blue/70'
-              : 'hover:bg-white/8'
+              ? 'bg-macos-blue/20 ring-2 ring-macos-blue/60'
+              : 'hover:bg-black/5'
           )}
         >
           <span className="text-4xl leading-none">{p.icon}</span>
-          <span className="text-[11px] text-white/80 text-center leading-tight line-clamp-2">
+          <span className="text-[11px] text-black/70 text-center leading-tight line-clamp-2">
             {p.name}
           </span>
         </button>
@@ -179,9 +179,9 @@ function FileList({ projects, onOpen }) {
   return (
     <table className="w-full">
       <thead>
-        <tr className="border-b border-white/8">
+        <tr className="border-b border-black/10">
           {['Name', 'Tags', 'Modified', 'Size'].map(col => (
-            <th key={col} className="text-left text-[11px] text-white/40 font-medium py-1 px-2">{col}</th>
+            <th key={col} className="text-left text-[11px] text-black/40 font-medium py-1 px-2">{col}</th>
           ))}
         </tr>
       </thead>
@@ -191,25 +191,25 @@ function FileList({ projects, onOpen }) {
             key={p.id}
             onDoubleClick={() => onOpen(p)}
             className={cn(
-              'border-b border-white/5 hover:bg-white/6 cursor-default transition-colors',
-              i % 2 === 0 && 'bg-white/2'
+              'border-b border-black/5 hover:bg-macos-blue/10 cursor-default transition-colors',
+              i % 2 === 0 && 'bg-black/2'
             )}
           >
             <td className="py-1.5 px-2">
               <div className="flex items-center gap-2">
                 <span>{p.icon}</span>
-                <span className="text-[12px] text-white/80">{p.name}</span>
+                <span className="text-[12px] text-black/70">{p.name}</span>
               </div>
             </td>
             <td className="py-1.5 px-2">
               <div className="flex flex-wrap gap-0.5">
                 {p.tags.slice(0, 2).map(t => (
-                  <span key={t} className="text-[10px] bg-white/10 text-white/60 px-1.5 py-0.5 rounded-full">{t}</span>
+                  <span key={t} className="text-[10px] bg-black/8 text-black/50 px-1.5 py-0.5 rounded-full">{t}</span>
                 ))}
               </div>
             </td>
-            <td className="py-1.5 px-2 text-[11px] text-white/40">{p.dateModified}</td>
-            <td className="py-1.5 px-2 text-[11px] text-white/40">{p.size}</td>
+            <td className="py-1.5 px-2 text-[11px] text-black/40">{p.dateModified}</td>
+            <td className="py-1.5 px-2 text-[11px] text-black/40">{p.size}</td>
           </tr>
         ))}
       </tbody>
@@ -220,22 +220,22 @@ function FileList({ projects, onOpen }) {
 // ─── Quick Look ────────────────────────────────────────────────
 function QuickLook({ file, onClose }) {
   return (
-    <div className="w-64 border-l border-white/8 p-4 flex flex-col gap-3 flex-shrink-0 window-scroll">
+    <div className="w-64 border-l border-black/10 p-4 flex flex-col gap-3 flex-shrink-0 overflow-y-auto bg-white/50">
       <div className="flex items-center justify-between">
-        <span className="text-[12px] font-semibold text-white/70">Quick Look</span>
-        <button onClick={onClose} className="text-white/40 hover:text-white text-xl leading-none">×</button>
+        <span className="text-[12px] font-semibold text-black/60">Quick Look</span>
+        <button onClick={onClose} className="text-black/30 hover:text-black text-xl leading-none">×</button>
       </div>
 
       <div className="flex flex-col items-center gap-2 py-4">
         <span className="text-6xl">{file.icon}</span>
-        <p className="text-[13px] font-semibold text-white text-center">{file.name}</p>
+        <p className="text-[13px] font-semibold text-black/80 text-center">{file.name}</p>
       </div>
 
       <div className="space-y-2 text-[12px]">
-        <p className="text-white/50">{file.description}</p>
+        <p className="text-black/50">{file.description}</p>
         <div className="flex flex-wrap gap-1 mt-2">
           {file.tech?.map(t => (
-            <span key={t} className="bg-macos-blue/20 text-macos-blue px-1.5 py-0.5 rounded text-[10px]">{t}</span>
+            <span key={t} className="bg-macos-blue/15 text-macos-blue px-1.5 py-0.5 rounded text-[10px]">{t}</span>
           ))}
         </div>
         <div className="flex gap-2 pt-2">
@@ -247,7 +247,7 @@ function QuickLook({ file, onClose }) {
           )}
           {file.repoUrl && (
             <a href={file.repoUrl} target="_blank" rel="noreferrer"
-              className="flex-1 text-center py-1 rounded-md bg-white/10 text-white/70 text-[11px] font-medium hover:bg-white/15 transition-colors">
+              className="flex-1 text-center py-1 rounded-md bg-black/10 text-black/60 text-[11px] font-medium hover:bg-black/15 transition-colors">
               GitHub
             </a>
           )}

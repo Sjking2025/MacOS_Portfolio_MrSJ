@@ -17,9 +17,9 @@ const WALLPAPERS = [
 ]
 
 const DESKTOP_FOLDERS = [
-  { id: 'projects', label: 'Projects',    icon: '📁', path: ['Favorites', 'Projects'],  x: 20, y: 56 },
-  { id: 'blog',     label: 'Blog',        icon: '📝', path: ['Favorites', 'Blog'],       x: 20, y: 144 },
-  { id: 'oss',      label: 'Open Source', icon: '🐙', path: ['Favorites', 'OpenSource'], x: 20, y: 232 },
+  { id: 'projects', label: 'Projects',    icon: '/images/icons/macos_big_sur_folder_icon_186046.png', path: ['Favorites', 'Projects'],  x: 20, y: 56 },
+  { id: 'blog',     label: 'Blog',        icon: '/images/icons/macos_big_sur_folder_icon_186046.png', path: ['Favorites', 'Blog'],       x: 20, y: 144 },
+  { id: 'oss',      label: 'Open Source', icon: '/images/icons/macos_big_sur_folder_icon_186046.png', path: ['Favorites', 'OpenSource'], x: 20, y: 232 },
 ]
 
 export default function Desktop() {
@@ -201,7 +201,9 @@ function DesktopIcon({ folder, onDoubleClick }) {
       )}
       style={{ left: folder.x, top: folder.y, width: 72 }}
     >
-      <span className="text-4xl leading-none drop-shadow-lg">{folder.icon}</span>
+      <img src={folder.icon} alt={folder.label} width={48} height={48}
+        className="drop-shadow-lg" draggable={false}
+        style={{ objectFit: 'contain' }} />
       <span
         className="text-[11px] text-white/90 text-center leading-tight font-medium"
         style={{ textShadow: '0 1px 3px rgba(0,0,0,0.8)' }}

@@ -26,6 +26,7 @@ const COMMANDS = {
       '║  skills      — Tech stack        ║',
       '║  projects    — My projects       ║',
       '║  contact     — How to reach me   ║',
+      '║  open [app]  — Open an app       ║',
       '║  neofetch    — System info       ║',
       '║  clear       — Clear terminal    ║',
       '║  help        — This help menu    ║',
@@ -262,4 +263,5 @@ export default windowWrapper(TerminalWindow, {
   minHeight: 320,
   resizable: true,
   scrollable: false,
+  dark: true,
 })

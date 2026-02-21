@@ -2,6 +2,7 @@ import React, { useRef, useCallback } from 'react'
 import { useWindowStore } from '@/store/useWindowStore'
 import { gsap } from '@/utils/gsap'
 import { cn } from '@/utils/cn'
+import ICON_PATHS from '@/components/icons/AppIcons'
 
 /**
  * DockIcon — single icon in the dock.
@@ -21,19 +22,23 @@ export default function DockIcon({ app, iconRef }) {
 
   const handleClick = useCallback(() => {
     if (!isOpen) {
-      // Open with bounce
       openWindow(app.id, app.defaultSize)
       bounceAnim(wrapperRef.current)
     } else if (isMinimized) {
-      // Un-minimize
       focusWindow(app.id)
       bounceAnim(wrapperRef.current)
     } else {
-      // Focus (bounce)
       focusWindow(app.id)
       bounceAnim(wrapperRef.current)
     }
   }, [isOpen, isMinimized, openWindow, focusWindow, app])
+
+  // Render the macOS Big Sur PNG icon, fallback to emoji
+  const iconSrc = ICON_PATHS[app.id]
+  const iconContent = iconSrc
+    ? <img src={iconSrc} alt={app.label} width={48} height={48} draggable={false}
+        style={{ objectFit: 'contain', pointerEvents: 'none' }} />
+    : <span role="img" aria-hidden className="text-3xl">{app.icon}</span>
 
   return (
     <div
@@ -49,19 +54,16 @@ export default function DockIcon({ app, iconRef }) {
         onClick={handleClick}
         aria-label={`Open ${app.label}`}
         className={cn(
-          'relative w-12 h-12 rounded-xl flex items-center justify-center text-3xl',
+          'relative w-12 h-12 flex items-center justify-center',
           'transition-all duration-150',
           'hover:brightness-110 active:brightness-90',
           isMinimized && 'opacity-60'
         )}
         style={{
-          background: 'rgba(255,255,255,0.08)',
-          backdropFilter: 'blur(8px)',
-          border: '1px solid rgba(255,255,255,0.12)',
           transformOrigin: 'bottom center',
         }}
       >
-        <span role="img" aria-hidden>{app.icon}</span>
+        {iconContent}
       </button>
 
       {/* Open indicator dot */}

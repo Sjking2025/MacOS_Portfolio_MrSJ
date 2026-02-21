@@ -276,4 +276,5 @@ export default windowWrapper(VSCodeWindow, {
   minHeight: 460,
   resizable: true,
   scrollable: false,
+  dark: true,
 })

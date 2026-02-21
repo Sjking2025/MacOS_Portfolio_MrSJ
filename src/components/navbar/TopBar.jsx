@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React, { useState, useRef, useEffect, forwardRef } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import dayjs from 'dayjs'
 import { useWindowStore, selectActiveApp } from '@/store/useWindowStore'
@@ -9,7 +9,7 @@ import { APPS, APP_MAP } from '@/constants/apps'
 import { cn } from '@/utils/cn'
 
 // ─── TopBar ────────────────────────────────────────────────────
-export default function TopBar() {
+const TopBar = forwardRef(function TopBar(props, ref) {
   const activeApp = useWindowStore(selectActiveApp)
   const openWindow = useWindowStore(s => s.openWindow)
   const [appleMenuOpen, setAppleMenuOpen] = useState(false)
@@ -43,6 +43,7 @@ export default function TopBar() {
 
   return (
     <header
+      ref={ref}
       className="navbar-chrome fixed top-0 left-0 right-0 h-7 flex items-center px-3 gap-1"
       style={{ zIndex: 9999 }}
     >
@@ -136,7 +137,7 @@ export default function TopBar() {
       </div>
     </header>
   )
-}
+})
 
 // ─── Sub-components ────────────────────────────────────────────
 
@@ -283,3 +284,5 @@ function NotifBell() {
     </svg>
   )
 }
+
+export default TopBar

@@ -1,4 +1,4 @@
-import React, { useRef, useMemo } from 'react'
+import React, { useRef, useMemo, forwardRef } from 'react'
 import { Tooltip } from 'react-tooltip'
 import { useWindowStore } from '@/store/useWindowStore'
 import { useGSAPDock } from '@/hooks/useGSAPDock'
@@ -12,7 +12,7 @@ import DockIcon from './DockIcon'
  * macOS-style dock with GSAP magnification effect.
  * Groups: core apps [0-4] | utilities [5+]
  */
-export default function Dock() {
+const Dock = forwardRef(function Dock(props, ref) {
   const dockRef  = useRef(null)
   // Create a stable array of refs, one per app
   const iconRefs = useMemo(() => APPS.map(() => React.createRef()), [])
@@ -25,6 +25,7 @@ export default function Dock() {
 
   return (
     <div
+      ref={ref}
       className="fixed bottom-3 left-0 right-0 flex justify-center pointer-events-none"
       style={{ zIndex: 5000 }}
     >
@@ -74,4 +75,6 @@ export default function Dock() {
       />
     </div>
   )
-}
+})
+
+export default Dock
