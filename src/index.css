@@ -1,0 +1,249 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── CSS Custom Properties ───────────────────────────── */
+:root {
+  --wallpaper-1: linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 100%);
+  --wallpaper-2: linear-gradient(135deg, #0d1b2a 0%, #1b2838 50%, #24344d 100%);
+  --wallpaper-3: linear-gradient(135deg, #200122 0%, #6f0000 100%);
+  --wallpaper-4: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+
+  --glass-bg: rgba(255, 255, 255, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+
+  --window-bg-light: rgba(242, 242, 247, 0.92);
+  --window-bg-dark: rgba(28, 28, 30, 0.88);
+  --window-header-light: rgba(230, 230, 235, 0.9);
+  --window-header-dark: rgba(44, 44, 46, 0.9);
+
+  --accent: #0A84FF;
+  --accent-hover: #64ADFF;
+  --success: #30D158;
+  --warning: #FFD60A;
+  --danger:  #FF453A;
+
+  --font-display: 'Outfit', sans-serif;
+  --font-body:    'DM Sans', sans-serif;
+  --font-mono:    'JetBrains Mono', monospace;
+}
+
+/* ─── Base Reset ──────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body, #root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body {
+  font-family: var(--font-body);
+  background: #000;
+  color: #fff;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Allow text selection inside windows */
+.window-content, input, textarea, [data-selectable] {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* ─── Custom Scrollbar ────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* ─── Glassmorphism Utilities ─────────────────────────── */
+@layer components {
+  .glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--glass-border);
+  }
+
+  .glass-dark {
+    background: rgba(20, 20, 22, 0.75);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .window-chrome {
+    background: var(--window-bg-dark);
+    backdrop-filter: blur(40px) saturate(200%);
+    -webkit-backdrop-filter: blur(40px) saturate(200%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(255,255,255,0.08) inset;
+  }
+
+  .window-header {
+    background: rgba(50, 50, 52, 0.9);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .dock-container {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(40px) saturate(200%);
+    -webkit-backdrop-filter: blur(40px) saturate(200%);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255,255,255,0.1) inset;
+  }
+
+  .navbar-chrome {
+    background: rgba(25, 25, 27, 0.72);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  /* Traffic light buttons */
+  .traffic-red    { background: #FF5F57; }
+  .traffic-yellow { background: #FFBD2E; }
+  .traffic-green  { background: #28C840; }
+
+  /* Terminal styles */
+  .terminal-window {
+    background: rgba(12, 12, 14, 0.95);
+    font-family: var(--font-mono);
+  }
+
+  .terminal-prompt { color: #30D158; }
+  .terminal-input  { color: #F2F2F7; }
+  .terminal-output { color: #A8FF60; }
+  .terminal-error  { color: #FF453A; }
+  .terminal-info   { color: #0A84FF; }
+  .terminal-dim    { color: #636366; }
+
+  /* Finder sidebar */
+  .finder-sidebar {
+    background: rgba(35, 35, 38, 0.85);
+    border-right: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  /* Context menu */
+  .context-menu {
+    background: rgba(38, 38, 40, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    background: linear-gradient(135deg, #ffffff 0%, #a0a0b0 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .gradient-text-blue {
+    background: linear-gradient(135deg, #0A84FF 0%, #5E5CE6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+}
+
+/* ─── Grain Overlay ───────────────────────────────────── */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* ─── Cursor blink ────────────────────────────────────── */
+.cursor-blink {
+  animation: blink 1s step-end infinite;
+}
+
+/* ─── Finder icon hover ───────────────────────────────── */
+.finder-file-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.finder-file-card:hover {
+  transform: scale(1.04);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.35);
+}
+
+/* ─── Notification toast ──────────────────────────────── */
+.toast-enter {
+  animation: slide-in-right 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.toast-exit {
+  animation: slide-out-right 0.25s ease forwards;
+}
+
+@keyframes slide-in-right {
+  from { transform: translateX(110%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+@keyframes slide-out-right {
+  from { transform: translateX(0);    opacity: 1; }
+  to   { transform: translateX(110%); opacity: 0; }
+}
+
+/* ─── Variable font hero ──────────────────────────────── */
+.hero-letter {
+  display: inline-block;
+  font-variation-settings: 'wght' 300;
+  transition: font-variation-settings 0.12s ease;
+  font-family: var(--font-display);
+}
+
+/* ─── Loading bar ─────────────────────────────────────── */
+.loading-bar-fill {
+  animation: progress-fill 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* ─── macOS-style input ───────────────────────────────── */
+.macos-input {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  color: #F2F2F7;
+  padding: 8px 12px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.macos-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.25);
+}
+.macos-input::placeholder { color: rgba(255, 255, 255, 0.3); }
+
+/* ─── Scrollable content inside windows ──────────────── */
+.window-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.2) transparent;
+}
